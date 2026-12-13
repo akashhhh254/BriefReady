@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="BriefReady developer launcher. BriefReady is a Vite + React SPA with an Express API and must be started with npm run dev."
+    />
+    <title>BriefReady — Developer launcher</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --canvas: #fafaf9;
+        --surface: #ffffff;
+        --surface-2: #f6f6f4;
+        --ink: #191919;
+        --muted: #525252;
+        --faint: #707070;
+        --line: #e7e7e5;
+        --accent: #0f766e;
+        --accent-soft: #f0faf8;
+        --success: #15803d;
+        --success-soft: #f0fdf4;
+        --warning: #b45309;
+        --warning-soft: #fffbeb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          linear-gradient(to right, rgb(231 231 229 / 0.55) 1px, transparent 1px),
+          linear-gradient(to bottom, rgb(231 231 229 / 0.55) 1px, transparent 1px),
+          var(--canvas);
+        background-size: 40px 40px;
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 48px 20px 64px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 36px;
+      }
+
+      .mark {
+        display: flex;
+        width: 36px;
+        height: 36px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--ink);
+        color: #5eead4;
+      }
+
+      .brand strong {
+        display: block;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand span {
+        display: block;
+        margin-top: 1px;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow:
+          0 1px 2px rgb(0 0 0 / 0.04),
+          0 24px 60px -36px rgb(0 0 0 / 0.25);
+      }
+
+      .head {
+        padding: 32px 32px 26px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface-2);
+        padding: 4px 8px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .badge.live {
+        border-color: #bbf7d0;
+        background: var(--success-soft);
+        color: var(--success);
+      }
+
+      .badge.offline {
+        border-color: #fde68a;
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+      }
+
+      .lead {
+        margin: 14px 0 0;
+        max-width: 620px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .body {
+        display: grid;
+        gap: 26px;
+        padding: 30px 32px 32px;
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+
+      .notice {
+        border: 1px solid #fde68a;
+        border-radius: 10px;
+        background: var(--warning-soft);
+        padding: 13px 15px;
+        color: #92400e;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      .notice strong {
+        color: var(--warning);
+      }
+
+      .commands {
+        display: grid;
+        gap: 10px;
+      }
+
+      .command {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-2);
+        padding: 11px 13px;
+      }
+
+      .command code {
+        color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .command span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .urls {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .url {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        background: var(--surface);
+      }
+
+      .url p {
+        margin: 0 0 4px;
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .url a {
+        color: var(--accent);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .url a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 9px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .button.primary {
+        background: var(--ink);
+        color: var(--canvas);
+      }
+
+      .button.primary:hover {
+        background: #333330;
+      }
+
+      .button.secondary {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .button.secondary:hover {
+        border-color: #c9c9c5;
+        background: var(--surface-2);
+      }
+
+      .foot {
+        margin-top: 18px;
+        color: var(--faint);
+        font-size: 11px;
+        line-height: 1.7;
+      }
+
+      .foot code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      @media (max-width: 620px) {
+        .wrap {
+          padding: 28px 14px 40px;
+        }
+
+        .head,
+        .body {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .urls {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="m9 14 2 2 4-4" />
+          </svg>
+        </span>
+        <div>
+          <strong>BriefReady</strong>
+          <span>Developer launcher</span>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="head">
+          <div class="badges">
+            <span class="badge">React + Vite SPA</span>
+            <span class="badge">Express + TypeScript API</span>
+            <span class="badge" id="status">Checking local app…</span>
+          </div>
+          <h1>This project is not a static website.</h1>
+          <p class="lead">
+            BriefReady is compiled by Vite and talks to a local Express API. VS Code Live Server
+            serves files as-is, so it cannot compile TSX or proxy <code>/api</code>. Start the
+            development server once, then use the app URL below.
+          </p>
+        </div>
+
+        <div class="body">
+          <div class="notice">
+            <strong>Do not open this with Live Server for the real app.</strong> If you did, you
+            would previously see a directory listing or a blank page. That is expected for a Vite
+            application. Use the commands below instead.
+          </div>
+
+          <div>
+            <h2>Start both services</h2>
+            <div class="commands">
+              <div class="command">
+                <code>npm.cmd run dev</code>
+                <span>Windows PowerShell / Command Prompt</span>
+              </div>
+              <div class="command">
+                <code>npm run dev</code>
+                <span>macOS / Linux / WSL</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2>Local URLs</h2>
+            <div class="urls">
+              <div class="url">
+                <p>Web app</p>
+                <a href="http://localhost:5173">http://localhost:5173</a>
+              </div>
+              <div class="url">
+                <p>API health</p>
+                <a href="http://localhost:4000/api/health">http://localhost:4000/api/health</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <a class="button primary" href="http://localhost:5173">Open BriefReady</a>
+            <a class="button secondary" href="http://localhost:4000/api/health">Check API health</a>
+          </div>
+
+          <p class="foot">
+            Production mode is different: run <code>npm run build</code> then <code>npm start</code>
+            and open <code>http://localhost:4000</code>. See <code>README.md</code> for the full
+            command reference.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var status = document.getElementById('status');
+        if (!status) return;
+
+        function setStatus(online) {
+          status.className = 'badge ' + (online ? 'live' : 'offline');
+          status.textContent = online ? 'App is running' : 'App is not running yet';
+        }
+
+        function probe() {
+          var controller = new AbortController();
+          var timer = setTimeout(function () {
+            controller.abort();
+          }, 2500);
+
+          fetch('http://localhost:5173/', { mode: 'no-cors', signal: controller.signal })
+            .then(function () {
+              clearTimeout(timer);
+              setStatus(true);
+            })
+            .catch(function () {
+              clearTimeout(timer);
+              setStatus(false);
+            });
+        }
+
+        probe();
+      })();
+    </script>
+  </body>
+</html>

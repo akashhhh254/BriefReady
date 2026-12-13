@@ -1,0 +1,619 @@
+/* ------------------------------------------------------------------------- */
+/* A4 report document — a deliberately self-contained stylesheet.             */
+/* It avoids Tailwind colour variables so html2canvas/PDF capture is stable.  */
+/* ------------------------------------------------------------------------- */
+
+.report-viewer {
+  --report-ink: #1b1f24;
+  --report-muted: #55606b;
+  --report-faint: #7a8591;
+  --report-line: #d8dee5;
+  --report-line-soft: #e8edf1;
+  --report-accent: #0f766e;
+  --report-accent-soft: #f0fdfa;
+  --report-warning: #92400e;
+  --report-warning-soft: #fffbeb;
+  --report-success: #166534;
+  --report-success-soft: #f0fdf4;
+  --report-danger: #991b1b;
+  --report-danger-soft: #fef2f2;
+}
+
+.report-page-frame {
+  width: var(--report-page-w);
+  height: var(--report-page-h);
+  flex: none;
+}
+
+.report-page-scaler {
+  transform-origin: top left;
+}
+
+.a4-page {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  padding: 18mm 18mm 20mm;
+  background: #ffffff;
+  color: var(--report-ink, #1b1f24);
+  font-family: 'Segoe UI', 'Noto Sans', 'Nirmala UI', 'Noto Sans Devanagari', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.report-viewer.is-landscape .a4-page {
+  width: 297mm;
+  height: 210mm;
+}
+
+.a4-content {
+  height: calc(297mm - 38mm);
+  overflow: hidden;
+}
+
+.report-viewer.is-landscape .a4-content {
+  height: calc(210mm - 38mm);
+}
+
+/* Cover ------------------------------------------------------------------ */
+
+.a4-page.cover {
+  padding: 0;
+  background:
+    radial-gradient(circle at 12% 4%, rgba(15, 118, 110, 0.16), transparent 42%),
+    linear-gradient(160deg, #f8fbfa 0%, #ffffff 46%, #ffffff 100%);
+}
+
+.cover-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24mm 22mm 18mm;
+  box-sizing: border-box;
+}
+
+.cover-rule {
+  width: 34mm;
+  height: 2.2mm;
+  margin-top: 9mm;
+  background: var(--report-accent);
+  border-radius: 1mm;
+}
+
+.cover-brand {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--report-accent);
+}
+
+.cover-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8mm;
+  height: 8mm;
+  border-radius: 2mm;
+  background: var(--report-accent);
+  color: #ffffff;
+  font-size: 10pt;
+  letter-spacing: 0;
+}
+
+.cover-title {
+  margin: 8mm 0 0;
+  font-size: 31pt;
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--report-ink);
+  overflow-wrap: anywhere;
+}
+
+.cover-subtitle {
+  margin: 5mm 0 0;
+  max-width: 150mm;
+  font-size: 13pt;
+  line-height: 1.45;
+  color: var(--report-muted);
+}
+
+.cover-meta {
+  margin-top: 16mm;
+  width: 100%;
+  max-width: 150mm;
+  border-top: 1px solid var(--report-line);
+}
+
+.cover-meta-row {
+  display: flex;
+  gap: 6mm;
+  padding: 2.6mm 0;
+  border-bottom: 1px solid var(--report-line-soft);
+  font-size: 8.6pt;
+}
+
+.cover-meta-label {
+  width: 28mm;
+  flex: none;
+  color: var(--report-faint);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cover-meta-value {
+  color: var(--report-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cover-disclaimer {
+  margin-top: auto;
+  padding: 5mm 6mm;
+  border-left: 1.2mm solid var(--report-accent);
+  background: rgba(15, 118, 110, 0.06);
+  border-radius: 0 2mm 2mm 0;
+  font-size: 8.4pt;
+  line-height: 1.55;
+  color: #33404a;
+}
+
+.cover-disclaimer strong {
+  display: block;
+  margin-bottom: 1.4mm;
+  color: var(--report-accent);
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cover-footer {
+  margin-top: 7mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  font-size: 7.8pt;
+  color: var(--report-faint);
+}
+
+/* Running header/footer -------------------------------------------------- */
+
+.a4-running-head {
+  position: absolute;
+  top: 9mm;
+  left: 18mm;
+  right: 18mm;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-bottom: 2.2mm;
+  border-bottom: 0.5pt solid var(--report-line);
+  font-size: 7.4pt;
+  color: var(--report-faint);
+}
+
+.a4-running-head strong {
+  color: var(--report-accent);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.a4-running-head span:last-child {
+  max-width: 120mm;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.a4-running-foot {
+  position: absolute;
+  bottom: 8mm;
+  left: 18mm;
+  right: 18mm;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-top: 2.2mm;
+  border-top: 0.5pt solid var(--report-line);
+  font-size: 7.4pt;
+  color: var(--report-faint);
+}
+
+.a4-running-foot .page-no {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--report-muted);
+}
+
+/* Contents --------------------------------------------------------------- */
+
+.toc-heading {
+  margin: 0 0 6mm;
+  font-size: 19pt;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--report-ink);
+}
+
+.toc-kicker {
+  margin: 0 0 2mm;
+  font-size: 7.6pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--report-accent);
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--report-line);
+}
+
+.toc-item {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  padding: 2.35mm 0;
+  border-bottom: 1px solid var(--report-line-soft);
+  font-size: 9pt;
+}
+
+.toc-number {
+  width: 8mm;
+  flex: none;
+  color: var(--report-faint);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.toc-title {
+  color: var(--report-ink);
+  font-weight: 500;
+}
+
+.toc-dots {
+  flex: 1;
+  margin: 0 2mm;
+  border-bottom: 1px dotted #b9c2cb;
+  transform: translateY(-0.7mm);
+}
+
+.toc-page {
+  flex: none;
+  min-width: 8mm;
+  text-align: right;
+  color: var(--report-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-note {
+  margin-top: 7mm;
+  padding: 4mm 5mm;
+  background: var(--report-accent-soft);
+  border-radius: 2mm;
+  color: var(--report-muted);
+  font-size: 8.2pt;
+  line-height: 1.5;
+}
+
+/* The table of contents must also fit on a short landscape page. */
+.report-viewer.is-landscape .toc-heading {
+  margin-bottom: 4mm;
+  font-size: 17pt;
+}
+
+.report-viewer.is-landscape .toc-list {
+  columns: 2;
+  column-gap: 12mm;
+}
+
+.report-viewer.is-landscape .toc-item {
+  break-inside: avoid;
+  padding: 1.7mm 0;
+  font-size: 8.4pt;
+}
+
+.report-viewer.is-landscape .toc-note {
+  margin-top: 4mm;
+  padding: 3mm 4mm;
+  font-size: 7.8pt;
+}
+
+/* Section heading -------------------------------------------------------- */
+
+.report-section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 5mm;
+  margin: 0 0 5.5mm;
+  padding-bottom: 4mm;
+  border-bottom: 1.4pt solid var(--report-accent);
+}
+
+.report-section-num {
+  font-size: 25pt;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--report-accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.report-section-kicker {
+  margin: 0 0 1.4mm;
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--report-faint);
+}
+
+.report-section-title {
+  margin: 0;
+  font-size: 18pt;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  color: var(--report-ink);
+}
+
+/* Body blocks ------------------------------------------------------------ */
+
+.report-block-wrap {
+  padding-bottom: 2.6mm;
+}
+
+.report-block-wrap:last-child {
+  padding-bottom: 0;
+}
+
+.r-para {
+  margin: 0;
+  font-size: 9.8pt;
+  line-height: 1.62;
+  color: #263038;
+  overflow-wrap: anywhere;
+}
+
+.r-subhead {
+  margin: 0 0 2mm;
+  font-size: 10.5pt;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--report-accent);
+  letter-spacing: -0.005em;
+}
+
+.r-list {
+  margin: 0;
+  padding-left: 5.2mm;
+}
+
+.r-list li {
+  margin: 0 0 1.6mm;
+  padding-left: 0.8mm;
+  font-size: 9.6pt;
+  line-height: 1.55;
+  color: #263038;
+  overflow-wrap: anywhere;
+}
+
+.r-list li::marker {
+  color: var(--report-accent);
+  font-weight: 700;
+}
+
+.r-list.r-list-ordered {
+  padding-left: 6.4mm;
+}
+
+.r-list.r-list-ordered li::marker {
+  color: var(--report-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.r-caption {
+  margin: 0 0 1.8mm;
+  font-size: 7.8pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--report-faint);
+}
+
+.r-continued {
+  margin: 0 0 1.5mm;
+  font-size: 7.4pt;
+  font-style: italic;
+  color: var(--report-faint);
+}
+
+.r-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 8.3pt;
+  line-height: 1.38;
+}
+
+.r-table th,
+.r-table td {
+  padding: 1.6mm 2mm;
+  border: 0.5pt solid var(--report-line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.r-table thead th {
+  background: #f1f5f4;
+  color: #44515c;
+  font-size: 7.3pt;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-color: #cfd8df;
+}
+
+.r-table tbody tr:nth-child(even) td {
+  background: #fafbfc;
+}
+
+.r-table td:first-child {
+  font-weight: 600;
+  color: var(--report-ink);
+}
+
+.r-kv {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 8.8pt;
+  line-height: 1.45;
+}
+
+.r-kv th,
+.r-kv td {
+  padding: 1.9mm 2.2mm;
+  border: 0.5pt solid var(--report-line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.r-kv th {
+  width: 30%;
+  background: #f4f7f7;
+  color: #44515c;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.r-callout {
+  padding: 3.2mm 4mm;
+  border-left: 1.2mm solid var(--report-accent);
+  background: var(--report-accent-soft);
+  border-radius: 0 1.5mm 1.5mm 0;
+  font-size: 8.7pt;
+  line-height: 1.55;
+  color: #263038;
+}
+
+.r-callout.warning {
+  border-left-color: var(--report-warning);
+  background: var(--report-warning-soft);
+}
+
+.r-callout.success {
+  border-left-color: var(--report-success);
+  background: var(--report-success-soft);
+}
+
+.r-callout-title {
+  margin: 0 0 1.2mm;
+  font-size: 8.2pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--report-accent);
+}
+
+.r-callout.warning .r-callout-title {
+  color: var(--report-warning);
+}
+
+.r-callout.success .r-callout-title {
+  color: var(--report-success);
+}
+
+.r-callout p {
+  margin: 0;
+}
+
+/* Measurement surface — identical typography, off-screen ----------------- */
+
+.report-measure {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+  font-family: 'Segoe UI', 'Noto Sans', 'Nirmala UI', 'Noto Sans Devanagari', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.55;
+  color: #1b1f24;
+}
+
+.report-measure .report-block-wrap {
+  padding-bottom: 2.6mm;
+}
+
+/* Preview chrome --------------------------------------------------------- */
+
+.report-paper-area {
+  background:
+    radial-gradient(circle at 50% 0, rgba(15, 118, 110, 0.05), transparent 55%),
+    #eef1f2;
+}
+
+.dark .report-paper-area {
+  background: #101312;
+}
+
+.report-page-gap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.report-page-shadow {
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.08),
+    0 12px 32px rgba(16, 24, 40, 0.12);
+  border-radius: 1px;
+}
+
+.report-print-root {
+  display: none;
+}
+
+@media print {
+  body > *:not(.report-print-root) {
+    display: none !important;
+  }
+
+  .report-print-root {
+    display: block !important;
+  }
+
+  .report-print-root .a4-page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-print-root .a4-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
