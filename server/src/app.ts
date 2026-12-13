@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { type Express, type Request } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { AppError } from './lib/errors.js';
@@ -41,15 +41,37 @@ export function createApp(): Express {
   ]);
   const allowAllOrigins = env.clientOrigins.includes('*');
 
+  function isAllowedOrigin(origin: string, request: Request): boolean {
+    if (allowAllOrigins || allowedOrigins.has(origin) || sameOrigin.has(origin)) return true;
+
+    // Behind a reverse proxy such as Vercel, the browser and API share one
+    // public origin. Browsers still send Origin on same-origin POSTs, so allow
+    // the request's own host without requiring it in CLIENT_ORIGIN.
+    const forwardedHost = request.headers['x-forwarded-host'];
+    const host =
+      (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost)?.split(',')[0]?.trim() ||
+      request.headers.host;
+    if (!host) return false;
+
+    try {
+      return new URL(origin).host === host;
+    } catch {
+      return false;
+    }
+  }
+
+  app.use((request, _res, next) => {
+    const origin = request.headers.origin;
+    if (origin && !isAllowedOrigin(origin, request)) {
+      next(new AppError(403, 'CORS_ORIGIN_DENIED', 'This browser origin is not allowed to call the API.'));
+      return;
+    }
+    next();
+  });
+
   app.use(
     cors({
-      origin(origin, callback) {
-        if (!origin || allowAllOrigins || allowedOrigins.has(origin) || sameOrigin.has(origin)) {
-          callback(null, true);
-          return;
-        }
-        callback(new AppError(403, 'CORS_ORIGIN_DENIED', 'This browser origin is not allowed to call the API.'));
-      },
+      origin: true,
       methods: ['GET', 'POST', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-Request-Id'],
       exposedHeaders: ['X-Request-Id', 'RateLimit', 'RateLimit-Policy'],

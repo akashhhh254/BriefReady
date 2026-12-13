@@ -114,6 +114,28 @@ describe('BriefReady API', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
 
+  it('allows same-origin browser POSTs behind a shared public host', async () => {
+    const response = await request(app)
+      .post('/api/analyze')
+      .set('Origin', 'https://briefready.example.com')
+      .set('Host', 'briefready.example.com')
+      .send({ input: SAMPLE_INPUT })
+      .expect(200);
+
+    expect(response.headers['access-control-allow-origin']).toBe('https://briefready.example.com');
+  });
+
+  it('rejects browser calls from an unconfigured cross-origin host', async () => {
+    const response = await request(app)
+      .post('/api/analyze')
+      .set('Origin', 'https://evil.example.com')
+      .set('Host', 'briefready.example.com')
+      .send({ input: SAMPLE_INPUT })
+      .expect(403);
+
+    expect(response.body.error.code).toBe('CORS_ORIGIN_DENIED');
+  });
+
   it('returns a JSON 404 for unknown API routes', async () => {
     const response = await request(app).get('/api/does-not-exist').expect(404);
     expect(response.body.error.code).toBe('NOT_FOUND');
