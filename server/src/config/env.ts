@@ -54,6 +54,10 @@ const defaultModel =
 const apiKey = readString('AI_API_KEY', '');
 const aiEnabled = provider !== 'rules';
 
+// Vercel terminates TLS and forwards requests through its proxy, so the
+// platform-provided VERCEL variable means the API should trust one hop.
+const isVercel = Boolean(process.env.VERCEL);
+
 export const env = {
   nodeEnv: readString('NODE_ENV', 'development'),
   isProduction: readString('NODE_ENV', 'development') === 'production',
@@ -62,7 +66,7 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-  trustProxy: readBool('TRUST_PROXY', false),
+  trustProxy: readBool('TRUST_PROXY', isVercel),
   maxInputChars: readInt('MAX_INPUT_CHARS', 50_000, { min: 500, max: 200_000 }),
   rateLimit: {
     windowMs: readInt('RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000, { min: 1000 }),
